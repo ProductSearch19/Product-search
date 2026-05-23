@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Search</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyber-blue: #00f0ff;
+    --cyber-dark: #0a0e1a;
+    --cyber-light: #0d1b2a;
+    --cyber-accent: #ff00aa;
+    --cyber-green: #00ff88;
+    --cyber-purple: #7b2fff;
+    --neon-glow: 0 0 8px rgba(0,240,255,0.6), 0 0 24px rgba(0,240,255,0.3);
+    --neon-pink: 0 0 8px rgba(255,0,170,0.6), 0 0 24px rgba(255,0,170,0.3);
+    --glass: rgba(10,20,40,0.75);
+    --glass-border: rgba(0,240,255,0.15);
+    --shadow-soft: 0 8px 32px rgba(0,240,255,0.08);
+    --shadow-card: 0 2px 20px rgba(0,0,0,0.4);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --transition: all 0.22s cubic-bezier(.4,0,.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #060a14;
+    color: #c8d8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── Cyber grid background ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: -2;
+    background-color: #060a14;
+    background-image:
+      linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,240,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 10%, rgba(0,240,255,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 90%, rgba(123,47,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255,0,170,0.05) 0%, transparent 70%);
+  }
+
+  /* ─── Header ─── */
+  header {
+    background: rgba(6,10,20,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0,240,255,0.18);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    box-shadow: 0 2px 30px rgba(0,240,255,0.08);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: transparent;
+    border: 1.5px solid #00f0ff;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #00f0ff;
+    letter-spacing: -1px;
+    box-shadow: var(--neon-glow);
+    text-shadow: 0 0 8px #00f0ff;
+  }
+  .logo-text {
+    color: #e0f7ff;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .logo-text span { color: #00f0ff; text-shadow: 0 0 10px #00f0ff; }
+  .header-badge {
+    background: rgba(0,240,255,0.08);
+    color: #00f0ff;
+    border: 1px solid rgba(0,240,255,0.25);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .header-stats {
+    color: rgba(200,220,255,0.6);
+    font-size: 13px;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .header-stats span { color: #00f0ff; font-weight: 700; text-shadow: 0 0 6px #00f0ff; }
+
+  /* ─── Hero section ─── */
+  .hero {
+    text-align: center;
+    padding: 52px 24px 36px;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(0,240,255,0.07);
+    border: 1px solid rgba(0,240,255,0.20);
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #00f0ff;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .hero-eyebrow::before { content: '●'; color: #00ff88; font-size: 10px; animation: pulse 2s infinite; }
+  .hero h1 {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    color: #e0f7ff;
+    line-height: 1.15;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 30px rgba(0,240,255,0.15);
+  }
+  .hero h1 em { font-style: normal; color: #00f0ff; text-shadow: 0 0 14px #00f0ff; }
+  .hero p {
+    color: rgba(180,210,240,0.65);
+    font-size: 16px;
+    font-weight: 400;
+    max-width: 520px;
+    margin: 0 auto 0;
+    line-height: 1.6;
+  }
+
+  /* ─── Search box ─── */
+  .search-wrapper {
+    max-width: 760px;
+    margin: 28px auto 0;
+    padding: 0 20px;
+  }
+  .search-tabs {
+    display: flex; gap: 8px;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 7px 20px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(0,240,255,0.18);
+    background: rgba(0,240,255,0.04);
+    color: rgba(180,220,255,0.6);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex; align-items: center; gap: 6px;
+    letter-spacing: 0.3px;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: rgba(0,240,255,0.12);
+    border-color: #00f0ff;
+    color: #00f0ff;
+    box-shadow: 0 0 14px rgba(0,240,255,0.25);
+  }
+  .tab-btn .tab-icon { font-size: 14px; }
+
+  .search-box {
+    background: rgba(10,18,36,0.9);
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px rgba(0,240,255,0.18), var(--shadow-soft);
+    padding: 10px 10px 10px 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transition);
+    border: 1px solid rgba(0,240,255,0.12);
+    backdrop-filter: blur(12px);
+  }
+  .search-box:focus-within {
+    border-color: rgba(0,240,255,0.5);
+    box-shadow: 0 0 0 1px rgba(0,240,255,0.5), 0 0 24px rgba(0,240,255,0.15);
+  }
+  .search-icon { color: #00f0ff; font-size: 20px; flex-shrink: 0; filter: drop-shadow(0 0 6px #00f0ff); }
+  #searchInput {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 400;
+    color: #e0f7ff;
+    background: transparent;
+    padding: 6px 0;
+    letter-spacing: 0.5px;
+  }
+  #searchInput::placeholder { color: rgba(0,240,255,0.3); font-weight: 400; }
+  .search-btn {
+    background: linear-gradient(135deg, rgba(0,240,255,0.15), rgba(0,240,255,0.08));
+    color: #00f0ff;
+    border: 1px solid rgba(0,240,255,0.35);
+    border-radius: 10px;
+    padding: 12px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    transition: var(--transition);
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-shadow: 0 0 8px #00f0ff;
+  }
+  .search-btn:hover {
+    background: linear-gradient(135deg, rgba(0,240,255,0.25), rgba(0,240,255,0.15));
+    box-shadow: 0 0 20px rgba(0,240,255,0.35);
+    transform: translateY(-1px);
+  }
+  .search-clear {
+    background: rgba(255,0,100,0.08);
+    color: rgba(255,100,150,0.5);
+    border: none;
+    border-radius: 8px;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: var(--transition);
+    flex-shrink: 0;
+    opacity: 0; pointer-events: none;
+  }
+  .search-clear.visible { opacity: 1; pointer-events: all; }
+  .search-clear:hover { background: rgba(255,0,100,0.2); color: #ff4488; }
+
+  .search-hint {
+    display: flex; justify-content: center; gap: 18px;
+    margin-top: 12px;
+  }
+  .hint-chip {
+    font-size: 12px;
+    color: rgba(0,240,255,0.4);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .hint-chip strong { color: #00f0ff; }
+
+  /* ─── Results area ─── */
+  .results-area {
+    max-width: 1080px;
+    margin: 32px auto;
+    padding: 0 20px 60px;
+  }
+
+  /* Stats bar */
+  .results-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding: 12px 20px;
+    background: white;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    animation: fadeSlideIn 0.3s ease;
+    background: rgba(10,18,36,0.85);
+    border: 1px solid rgba(0,240,255,0.12);
+    backdrop-filter: blur(10px);
+  }
+  .stats-left { font-size: 14px; color: rgba(180,210,240,0.6); font-weight: 500; }
+  .stats-left strong { color: #00f0ff; font-size: 18px; font-weight: 800; text-shadow: 0 0 8px #00f0ff; }
+  .stats-right { display: flex; gap: 8px; }
+  .view-btn {
+    border: 1px solid rgba(0,240,255,0.18);
+    background: rgba(0,240,255,0.04);
+    color: rgba(180,220,255,0.5);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    transition: var(--transition);
+  }
+  .view-btn.active, .view-btn:hover {
+    background: rgba(0,240,255,0.12);
+    border-color: #00f0ff;
+    color: #00f0ff;
+  }
+
+  /* Card grid */
+  #resultsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  #resultsGrid.list-view {
+    grid-template-columns: 1fr;
+  }
+
+  /* Product card */
+  .product-card {
+    background: rgba(10,18,36,0.80);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 22px;
+    cursor: default;
+    transition: var(--transition);
+    border: 1px solid rgba(0,240,255,0.10);
+    animation: cardIn 0.25s ease both;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+  }
+  .product-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #00f0ff, #00ff88, #7b2fff);
+    opacity: 0;
+    transition: var(--transition);
+  }
+  .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 30px rgba(0,240,255,0.12), var(--shadow-card);
+    border-color: rgba(0,240,255,0.30);
+  }
+  .product-card:hover::before { opacity: 1; }
+
+  /* List view card variant */
+  #resultsGrid.list-view .product-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 18px 22px;
+  }
+  #resultsGrid.list-view .card-body { flex: 1; }
+  #resultsGrid.list-view .card-badges { flex-direction: row; flex-wrap: wrap; }
+
+  .card-header { margin-bottom: 12px; }
+  .card-category {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(0,240,255,0.08);
+    color: #00f0ff;
+    border: 1px solid rgba(0,240,255,0.18);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #c8dff5;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  .card-name mark {
+    background: rgba(0,240,255,0.14);
+    color: #00f0ff;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  .card-fields {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .field-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(0,240,255,0.45);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    width: 60px;
+    flex-shrink: 0;
+  }
+  .field-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: #a8d8f0;
+    background: rgba(0,240,255,0.05);
+    border: 1px solid rgba(0,240,255,0.12);
+    border-radius: 7px;
+    padding: 4px 10px;
+    letter-spacing: 0.5px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px;
+  }
+  .field-value:hover {
+    background: rgba(0,240,255,0.10);
+    border-color: rgba(0,240,255,0.40);
+  }
+  .field-value .copy-icon {
+    font-size: 11px;
+    opacity: 0;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .field-value:hover .copy-icon { opacity: 0.6; }
+  .field-value.sku-val { color: #00f0ff; }
+  .field-value.barcode-val { color: #00ff88; }
+  .field-value.empty-val { color: rgba(0,240,255,0.2); font-style: italic; font-family: inherit; }
+
+  .card-location {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f0f7ff;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .location-pill {
+    background: rgba(0,240,255,0.06);
+    color: rgba(0,240,255,0.6);
+    border: 1px solid rgba(0,240,255,0.15);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  /* Copy toast */
+  .copy-toast {
+    position: fixed;
+    bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: rgba(10,18,36,0.95);
+    color: #00f0ff;
+    border: 1px solid rgba(0,240,255,0.3);
+    border-radius: 12px;
+    padding: 10px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 0 24px rgba(0,240,255,0.2), 0 8px 32px rgba(0,0,0,0.5);
+    z-index: 9999;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+    opacity: 0;
+    display: flex; align-items: center; gap: 8px;
+    backdrop-filter: blur(12px);
+  }
+  .copy-toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  .copy-toast::before { content: '✓'; color: #00ff88; font-weight: 800; text-shadow: 0 0 8px #00ff88; }
+
+  /* Empty / loading states */
+  .state-container {
+    text-align: center;
+    padding: 80px 20px;
+    color: rgba(0,240,255,0.35);
+  }
+  .state-icon { font-size: 64px; margin-bottom: 18px; line-height: 1; }
+  .state-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: rgba(180,220,255,0.6);
+    margin-bottom: 8px;
+  }
+  .state-text { font-size: 15px; color: rgba(0,240,255,0.35); }
+  .no-result-tags {
+    display: flex; gap: 8px; justify-content: center;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .no-result-tag {
+    background: rgba(0,240,255,0.07);
+    color: rgba(0,240,255,0.6);
+    border: 1px solid rgba(0,240,255,0.18);
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    width: 44px; height: 44px;
+    border: 4px solid rgba(0,240,255,0.12);
+    border-top-color: #00f0ff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+    box-shadow: 0 0 14px rgba(0,240,255,0.3);
+  }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .page-btn {
+    min-width: 38px; height: 38px;
+    border: 1px solid rgba(0,240,255,0.15);
+    background: rgba(0,240,255,0.04);
+    color: rgba(180,220,255,0.5);
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+    padding: 0 10px;
+  }
+  .page-btn:hover:not(:disabled) {
+    background: rgba(0,240,255,0.10);
+    border-color: rgba(0,240,255,0.4);
+    color: #00f0ff;
+  }
+  .page-btn.active {
+    background: rgba(0,240,255,0.15);
+    border-color: #00f0ff;
+    color: #00f0ff;
+    box-shadow: 0 0 12px rgba(0,240,255,0.3);
+    text-shadow: 0 0 6px #00f0ff;
+  }
+  .page-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+  .page-dots {
+    color: rgba(0,240,255,0.3);
+    font-weight: 700;
+    padding: 0 4px;
+  }
+
+  /* Animations */
+  @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header { padding: 0 16px; }
+    .header-stats { display: none; }
+    #resultsGrid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 26px; }
+    .search-tabs { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">
+    <div class="logo-mark">⬡</div>
+    <div class="logo-text">PRO<span>SEARCH</span></div>
+  </div>
+  <div class="header-stats">
+    <span id="totalCount">0</span> produk tersedia
+  </div>
+  <div class="header-badge">Product Search</div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="hero-eyebrow">Sistem Pencarian Produk</div>
+    <h1>Temukan Produk dengan <em>Presisi</em></h1>
+    <p>Cari menggunakan SKU, Barcode, atau Nama Produk — hasil instan dari ribuan item.</p>
+  </div>
+
+  <div class="search-wrapper">
+    <div class="search-tabs">
+      <button class="tab-btn active" data-mode="all" onclick="setSearchMode('all',this)">
+        <span class="tab-icon">🔍</span> Semua
+      </button>
+      <button class="tab-btn" data-mode="sku" onclick="setSearchMode('sku',this)">
+        <span class="tab-icon">🏷️</span> SKU / Article ID
+      </button>
+      <button class="tab-btn" data-mode="barcode" onclick="setSearchMode('barcode',this)">
+        <span class="tab-icon">📊</span> Barcode / GTIN
+      </button>
+      <button class="tab-btn" data-mode="name" onclick="setSearchMode('name',this)">
+        <span class="tab-icon">📦</span> Nama Produk
+      </button>
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Ketik SKU, barcode, atau nama produk…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="search-clear" id="clearBtn" onclick="clearSearch()" title="Hapus pencarian">✕</button>
+      <button class="search-btn" onclick="doSearch()">
+        <span>Cari</span>
+        <span>→</span>
+      </button>
+    </div>
+
+    <div class="search-hint">
+      <span class="hint-chip">Contoh SKU: <strong>30348263</strong></span>
+      <span class="hint-chip">Barcode: <strong>8999988901312</strong></span>
+      <span class="hint-chip">Nama: <strong>BUNDABERG</strong></span>
+    </div>
+  </div>
+
+  <div class="results-area" id="resultsArea">
+    <div class="state-container" id="welcomeState">
+      <div class="state-icon">🛒</div>
+      <div class="state-title">Mulai Pencarian Produk</div>
+      <div class="state-text">Masukkan SKU, barcode, atau nama produk di kolom pencarian di atas</div>
+    </div>
+  </div>
+</main>
+
+<div class="copy-toast" id="copyToast"></div>
+
+<script>
+// ── EMBEDDED DATA ──
+const PRODUCTS = [{"n":"ACARAKI GOLDEN SPARKLING 320ML CAN","s":"30348263","b":"8999988901312","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"BUNDABERG DEKOPON MANDARIN 375ML","s":"30369964","b":"9311493007430","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"BUNDEBERG GINGER BEER SLIMLINE CAN 200ML","s":"30364026","b":"9311493003524","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"BUNDEBERG LMN LIME&BITTERS SLIMLINE 200M","s":"30364028","b":"9311493004033","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"BUNDEBERG PASSIONFRUIT SLIMLINE CAN 200M","s":"30364027","b":"9311493004026","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"BUNDEBERG PINK GRAPEFRT SLMLINE CAN 200M","s":"30364029","b":"9311493004040","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"CLAUSTHALER DRY HOPPED 330ML BTL","s":"30364991","b":"4053400288833","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"CLAUSTHALER LEMON 330ML BTL","s":"30364992","b":"4053400268545","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"CLAUSTHALER ORIGINAL 330ML BTL","s":"30364990","b":"40534695","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"COCA COLA ZERO VANILLA PET 390ML","s":"30368669","b":"8992761002091","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"DONGWON PEACH FLAVOR  230ML","s":"30353493","b":"8801047291138","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"DONGWON PINEAPPLE FLAVOR  230ML","s":"30353494","b":"8801047291145","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"DR PEPPER CREAM SODA 12FL OZ","s":"30356773","b":"78000033489","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"FANTA STRAWBERRY ZERO 390ML PET","s":"30365007","b":"8992761002084","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"GROOVY ROOTBREW 330ML CAN","s":"30362627","b":"8999510961036","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"HATA RAMUNE YOGHURT 200ML BTL","s":"30345937","b":"4902494190419","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"HATA RAMUNE YUZU 200ML BTL","s":"30345938","b":"4902494190358","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"HATA SODA GRAPE FLV 500ML","s":"30356899","b":"4902494200149","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"HATA SODA WHITE PEACH FLAVOUR 500ML","s":"30359568","b":"4902494210223","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"ILHWA CITRON HONEY DRINK 175ML CAN","s":"30359159","b":"8801223002671","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"ILHWA GREEN GRAPE ADE 350ML CAN","s":"30359157","b":"8801223006785","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"ILHWA HALLABONG ADE 350ML CAN","s":"30359158","b":"8801223000561","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"LOTTE BREAD BARBERSHOP MILK 235ML","s":"30358599","b":"8801056229061","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"LOTTE BREAD BARBERSHOP STRAWBERRY 235ML","s":"30358600","b":"8801056229085","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"LOTTE CHILSUNG CIDER 250ML CAN","s":"30241922","b":"8801056143015","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"LOTTE MILKIS GRAPE 250ML","s":"30365841","b":"809939242679","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"LOTTE MILKIS MELON 250ML CAN","s":"30350853","b":"8801056005672","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"LOTTE MILKIS PEACH 250ML CAN","s":"30358598","b":"809939084422","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"LOTTE MILKIS SODA 250ML CAN","s":"30241921","b":"8801056154011","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"LOTTE MILKIS STRAWBERRY 250ML CAN","s":"30350848","b":"8801056791018","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"NIPIS MADU SODA 330ML BTL","s":"30357942","b":"8996001600849","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"OKF SPARKLING GRAPE 350 ML","s":"30357538","b":"8809041429823","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"OKF SPARKLING LEMON 350 ML","s":"30357539","b":"8809713910215","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"OKF SPARKLING MELON 350 ML","s":"30357540","b":"8809713910239","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"OKF SPARKLING STRAWBERRY 350 ML","s":"30357541","b":"8809713910192","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"POLARIS BITTER LEMON 330ML CAN","s":"30364828","b":"8999908980403","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"POLARIS GINGER ALE 330ML CAN","s":"30364829","b":"8999908375704","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"POLARIS SARSAPARILA 330ML CAN","s":"30364827","b":"8999908967503","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"POLARIS SUPREME FINE CLUB SODA 250ML CAN","s":"30364830","b":"8999908339607","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"REMEDY SODALY GUAVA 250ML","s":"30370722","b":"9350271003219","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"REMEDY SODALY PASSION FRUIT 250ML","s":"30370724","b":"9350271003196","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"REMEDY SODALY RASPBERRY 250ML","s":"30370723","b":"9350271003158","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SAN PELLEGRINO ARANCIATA 330ML CAN","s":"30357261","b":"8002270876820","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SAN PELLEGRINO ARANCIATA ROSSA 330ML CAN","s":"30357263","b":"8002270196904","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SAN PELLEGRINO CHINOTTI 330ML CAN","s":"30357260","b":"8002270786884","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SAN PELLEGRINO LIMONATA 330ML CAN","s":"30357262","b":"8002270016851","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SKAL CARBONATED DRINK 250ML","s":"30369350","b":"4902986512644","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SPRITE ZERO SUGAR 250ML CAN","s":"30364219","b":"8992761111632","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SUNKIST CHERRY LIMEADE 12 FL OZ","s":"30366890","b":"7891001","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SUPER GULP LEMON LIME 330ML","s":"30370536","b":"8936225846081","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SUPER GULP LYCHEE LEMON 330ML","s":"30370537","b":"8936225846067","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"SUPER GULP WATERMELON PINEAPPLE 330ML","s":"30370538","b":"8936225846074","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"TEBS TEA COOLER CARBONATED CAN 330 ML","s":"30212634","b":"8996006853127","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"TEBS TEA WITH SODA 500ML BTL","s":"30246336","b":"8996006856715","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"VIDA SPARKLING CITRUS CAN 325ML","s":"30366121","b":"9551001410295","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"VIDA SPARKLING LYCHEE CAN 325ML","s":"30366122","b":"9551001410233","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"VIDA SPARKLING SAKURA CAN 325ML","s":"30366123","b":"9551011820022","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"WARHEADS SODA PEACH 12 FL OZ","s":"30366889","b":"850035248720","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"ZOZO CLASSIC COLA CAN 250ML","s":"30370103","b":"8994463110050","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"ZOZO LEMON SODA CAN 250ML","s":"30370102","b":"8994463110012","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"FLAVOURED"},{"n":"A&W SARSAPARILLA 250ML CAN","s":"30352172","b":"8992761111687","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BINTANG ZERO 330ML CAN","s":"30005665","b":"8997225200235","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG BLOOD ORANGE 375ML BTL","s":"30349272","b":"9311493002534","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG BURGUNDEE CREAMING SODA 375ML","s":"30310480","b":"9311493002541","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG GINGER BEER 375ML BTL","s":"30240568","b":"93238946","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG GUAVA 375ML BTL","s":"30349271","b":"9311493002527","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG LEMON.LIME & BITTERS 375ML BTL","s":"30349274","b":"9311493002336","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG PASSION FRUIT 375ML","s":"30335834","b":"9311493002572","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG PEACH 375ML BTL","s":"30349383","b":"9311493002480","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG PINK GRAPEFRUIT 375ML BTL","s":"30349273","b":"9311493002503","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG SARSAPARILA 375ML BTL","s":"30224905","b":"93492171","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"BUNDABERG TRADITIONAL LEMONADE 375ML","s":"30335833","b":"9311493002282","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"CHI FOREST SPARKLING WTR LYCHEE FZY 480M","s":"30353958","b":"8885019061660","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"CHI FOREST SPARKLING WTR WHT PEACH 480ML","s":"30353957","b":"8885019061684","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"CHI FOREST SPRK WTR GRAPE DELIGHT 480ML","s":"30357579","b":"8885019061745","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"COCA COLA 1LT BTL","s":"30361076","b":"8992761136161","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"COCA COLA 250ML PET","s":"30344313","b":"8992761145019","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"COCA COLA 390ML PET","s":"30317985","b":"8992761002015","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"COCA COLA SOFT DRINK 330ML CAN","s":"30000012","b":"8992761111014","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"COCA COLA ZERO 390ML PET","s":"30355453","b":"8992761002060","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"COCA COLA ZERO SUGAR 330ML CAN","s":"30220135","b":"8992761111298","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"COKE ZERO 1LT BTL","s":"30361077","b":"8992761131012","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"COKE ZERO 250ML CAN","s":"30220134","b":"8992761111588","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"DR. PEPPER SOFT REGULAR 12OZ CAN","s":"30001965","b":"7831504","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"FANTA FRUIT PUNCH 1.5LT BTL","s":"30004511","b":"8992761136109","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"FANTA GRAPE 390ML PET","s":"30331146","b":"8992761002053","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"FANTA ORANGE 1LT BTL","s":"30361081","b":"8992761130992","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"FANTA ORANGE PET 390ML","s":"30320231","b":"8992761002046","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"FANTA STRAWBERRY 1LT BTL","s":"30361080","b":"8992761136185","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"FANTA STRAWBERRY 250ML PET","s":"30344315","b":"8992761145033","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"FANTA STRAWBERRY 330ML CAN","s":"30000024","b":"8992761111045","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"FANTA STRAWBERRY 390ML PET","s":"30317984","b":"8992761002039","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"GREEN SAND 330ML CAN","s":"30000090","b":"8997225200037","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"GREEN SAND ORIGINAL SLIM 250 ML CAN","s":"30210385","b":"8997225200051","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"GREEN SANDS LEMON&GRAPE 250ML","s":"30317174","b":"8997225200013","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"GROOVY ZODA AIR SODA 250ML BTL","s":"30233767","b":"8999510603004","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"INDO SAPARELLA 300ML BTL","s":"30232910","b":"8997020130010","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"JERNINGHAM SR LEMON LIME&BITTER 275ML","s":"30006281","b":"9311755200609","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"JERNINGHAM SR OLD STYLE GINGER 275ML","s":"30006279","b":"9311755200586","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"JERNINGHAM SR OLD STYLE KOLA B 275ML","s":"30006283","b":"9349277000612","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"POLARIS COFFEE CREAM 330ML CAN","s":"30352642","b":"8999908442000","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"POLARIS SODA WATER 330ML CAN","s":"30352641","b":"8999908442208","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SCHWEPPES BOTANICAL DRINK 250ML CAN","s":"30352171","b":"8992761111670","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SCHWEPPES GINGER ALE 250ML CAN","s":"30365006","b":"8992761111731","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SCHWEPPES SODA WATER 250ML CAN","s":"30365005","b":"8992761111724","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SPRITE  250ML PET","s":"30344314","b":"8992761145026","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SPRITE 1LT BTL","s":"30361078","b":"8992761136178","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SPRITE 330ML CAN","s":"30000020","b":"8992761111038","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SPRITE 390ML PET","s":"30317983","b":"8992761002022","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SPRITE ZERO 1LT BTL","s":"30361079","b":"8992761166250","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"SPRITE ZERO SUGAR 390ML","s":"30357366","b":"8992761002077","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"TOMOMASU MANGO CIDER 300ML","s":"30334703","b":"4964621180519","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"YEO'S BIRD'S NEST WTH ROCK SGR 300ML CAN","s":"30245336","b":"9556156046108","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"ZOZO AIR SODA CAN 250 ML","s":"30370101","b":"8994463110005","l":"Lorong 1","r":"1","k":"CARBONATED DRINK","sk":"REGULAR"},{"n":"ARIRANG MEALS CUP HOT CHICK FRIED RC 85G","s":"30367500","b":"8888327832243","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"ARIRANG MEALS CUP HOT FRIED NOODLE 85GR","s":"30367501","b":"8888327832250","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"GAGA MIE 100 EXT PDS GRNG JLPENO 75G CUP","s":"30333599","b":"8888327832038","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"INDOMIE  X POP MIE GORENG 80G","s":"30364410","b":"89686062007","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"INDOMIE X POP MIE GORENG SNEK TIME 43GR","s":"30365403","b":"89686060348","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"NISSIN GEKI BOWL HOT CARBO 100G","s":"30364367","b":"8992718854186","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"NISSIN GEKI BOWL HOT CHICKEN 100G","s":"30364366","b":"8992718854179","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"NISSIN UFO RASA KARI PEDAS 88GR","s":"30318420","b":"8992718853639","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"NISSIN UFO RASA SAUS JEPANG 88GR","s":"30317172","b":"8992718853561","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"POP MIE GORENG SPC LAPEER TIME 80G CUP","s":"30230791","b":"89686060744","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"POP MIE KOREAN FIERY CHIKIN 74GR","s":"30363274","b":"89686060300","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"POP MIE PEDAS SQUAD AYAM GLEEDEK 75G","s":"30330226","b":"89686060102","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"SEDAAP  MIE KOREAN SPICY SOUP CUP 75G","s":"30340538","b":"8998866202671","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"SEDAAP MIE AYAM NAMPOOL 75GR CUP","s":"30357305","b":"8998866203807","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"SEDAAP MIE GORENG CUP 85GR","s":"30301695","b":"8998866200813","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"SEDAAP MIE KARI SPESIAL CUP 81GR","s":"30307067","b":"8998866200844","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"SEDAAP MIE KOREAN SPICY CHICKEN CUP 81G","s":"30335393","b":"8998866202404","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"SEDAAP MIE RASA AYAM JERIT 75GR CUP","s":"30346498","b":"8998866202930","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"SEDAAP MIE RASA BASO BLEDUK 77GR CUP","s":"30351007","b":"8998866203258","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"DRY CUP NOODLES"},{"n":"BOBMOOS BULDAK UDON 231GR","s":"30370497","b":"8809521341133","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT DRY CUP NOODLES"},{"n":"BOBMOOS JAJANG UDON 243GR","s":"30370496","b":"8809521341126","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT DRY CUP NOODLES"},{"n":"HIPOKKI TTEOKBOKKI JJAJANG 120GR","s":"30366758","b":"8809803870405","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT DRY CUP NOODLES"},{"n":"HIPOKKI TTEOKBOKKI ORIGINAL 120GR","s":"30366756","b":"8809803870382","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT DRY CUP NOODLES"},{"n":"HIPOKKI TTEOKBOKKI ROSE 120GR","s":"30366757","b":"8809803870412","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT DRY CUP NOODLES"},{"n":"SAMYANG GREEN H/ CHCKN RMN BLDK CRB 105G","s":"30332678","b":"8801073211858","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT DRY CUP NOODLES"},{"n":"SAMYANG HOT CHICKEN RAMEN JJAJANG 105G","s":"30343091","b":"8801073212718","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT DRY CUP NOODLES"},{"n":"AKUAN MIE INSTAN RASA PEDAS CUP 100G","s":"30358572","b":"6926410330954","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"ARIRANG MEALS BOX KIMCHI RICE NOODLE 92G","s":"30367503","b":"8888327832205","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"ARIRANG MEALS BOX SEAFOOD RICE NDL 92GR","s":"30367504","b":"8888327832212","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"BOBMOOS UDON W/ SOUP 233GR","s":"30370498","b":"8809521341119","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"DAYUZHU HONGYOU SESAME PSTE NDL 130G CUP","s":"30368591","b":"6920189006843","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"DAYUZHU HONGYOU SOUR SPICY NDL 130G CUP","s":"30368592","b":"6920189006867","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"HAIDILAO SOUR SUP VERMICELLI 119GR CUP","s":"30368555","b":"6974140808427","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"HAIDILAO TOMATO INSTANT VERMICELLI 122GR","s":"30370743","b":"6975742474164","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"ITSUKI UDON KELP FLAKES SOFT 160GR CUP","s":"30306757","b":"4901726010594","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"K-BUNSIK TOK-POKI CUP 140G","s":"30359149","b":"8809660340103","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"KANG SHI FU H&S BEEF SOUP CUP NDLS 111GR","s":"30370742","b":"6920152400975","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"MAMA  SEAFOOD FLAVOUR CUP 70GR","s":"30251671","b":"8850987123405","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"MAMA CHICKEN GREEN CURRY 60GR CUP","s":"30309299","b":"8850987144417","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"MAMA RICE NOODLS CHICK PHO GA BOWL 65GR","s":"30305700","b":"8851876001316","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"MAMA RICE VERMICELLI CLR SOUP (CUP) 50GR","s":"30305702","b":"8851876000043","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"MAMA RICE VRMCL SHRIMP CRM TOM YUM 55GR","s":"30306361","b":"8851876000050","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONG SHIM  KOREAN CLAY POT 70GR CUP","s":"30202475","b":"6920238081067","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONG SHIM KIMCHI RAMYUN 117GR CUP","s":"30313390","b":"6920238083023","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONG SHIM KIMCHI RAMYUN CH 70GR CUP","s":"30006588","b":"6920238081050","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONG SHIM KOREAN CLAY POT 117GR CUP","s":"30313392","b":"6920238013112","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONG SHIM SPICY MUSHROOM 117GR CUP","s":"30313391","b":"6920238083016","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONG SHIM SPICY MUSHROOM CH 72GR CUP","s":"30006587","b":"6920238081012","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONGSHIM BIG BOWL NOODLE HOT 114GR","s":"30239530","b":"31146254903","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONGSHIM BIG BOWL NOODLE UDON 111GR","s":"30239528","b":"31146254316","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"NONGSHIM SOON VEGGIE RAMYUN CUP 67G","s":"30343599","b":"8801043028127","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"SAMYANG GREEN H/CHICKEN RAMEN CUP 105GR","s":"30309531","b":"8801073210363","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"SAMYANG HOT CHICKEN RAMEN STEW BOWL 120G","s":"30343093","b":"8801073212725","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"SHIZUREN CLAM FLAVOR RICE NOODLES 145G","s":"30366762","b":"6971807590251","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"SHIZUREN HOT&SOUR FLV RICE NOODLES 130GR","s":"30366759","b":"6971807590121","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"SHIZUREN ORIGINAL BEEF RICE NDL 100GR","s":"30366761","b":"6971807590107","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"SHIZUREN VEG BEEF TRP BELLY RC NDL 134G","s":"30366760","b":"6971807590145","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"YUMMY SOUP CHICKEN FLAVOR CUP 102G","s":"30363554","b":"6938957109283","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"YUMMY SOUP MUTTON FLAVOR CUP 111G","s":"30363556","b":"6938957109313","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"YUMMY SOUP SERIES CLSC BEEF FLV CUP 105G","s":"30363553","b":"6938957109290","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"YUMMY SOUP SERIES SPICY BEEF FLV CUP 102","s":"30363552","b":"6938957109306","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"IMPORT SOUP CUP NOODLES"},{"n":"A'KUAN BROAD NDL SESAME PASTE 115GR CUP","s":"30351073","b":"6926410337250","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"A'KUAN BROAD NOODLE BEEF HOT 120GR CUP","s":"30351074","b":"6926410320252","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"A'KUAN BROAD NOODLE SPICY HOT 110GR CUP","s":"30351072","b":"6926410337090","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"ARIRANG MEALS CUP BONE MARROW NOODLE 85G","s":"30367502","b":"8888327832236","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"ARIRANG MEALS CUP BONE MRRW RICE NDL 85G","s":"30367409","b":"8888327832229","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"ARIRANG SELF CKING BOX BUDAE JJIAGE 240G","s":"30363865","b":"8888327832076","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"ARIRANG SELF CKNG BOX KRN BEEF CURRY 375","s":"30362692","b":"8888327832069","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"ARIRANG SELF CKNG BOX RFL BONE MRRW 3X37","s":"30365485","b":"8888327832106","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"ARIRANG SELF CKNG BOX RFL BUDAE JJI 3X37","s":"30365487","b":"8888327832120","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"ARIRANG SELF CKNG BOX RFL KOREAN BF 3X37","s":"30365486","b":"8888327832113","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"GAGA MIE 100 EXT PDS KUAH JLPENO 75G CUP","s":"30333640","b":"8888327832014","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"GAGA MIE 100 EXT PDS KUAH SOTO 75G CUP","s":"30356141","b":"8888327832045","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"INDOMIE POPMIE TORI KARA RAMEN 70G","s":"30359081","b":"89686060256","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"KYLA FOOD BATAGOR KUAH CUP 80GR","s":"30367900","b":"8997017630806","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"KYLA FOOD SEBLAK CUP 90GR","s":"30367901","b":"8997017630721","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"MYOJO BOWL CHICKEN ABALONE 80G","s":"30002992","b":"8992718853509","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"MYOJO NOODLE  THAI TOM  YAM 79G","s":"30003576","b":"8992718853493","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"MYOJO NOODLE BOWL CHICKEN 79G","s":"30003575","b":"8992718853479","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"MYOJO NOODLE BOWL SEAFOOD 81G","s":"30002991","b":"8992718853516","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"NISSIN CUP NOODLES SEAFOOD 58G","s":"30370291","b":"8992718854254","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"NISSIN RS KALDU AYAM ALA JEPANG CUP 62GR","s":"30339859","b":"8992718853806","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"NISSIN RS KALDU SAPI ALA JEPANG CUP 62G","s":"30339860","b":"8992718853813","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"NONGSHIM BOWL NOODLE SOUP KIMCHI 86GR","s":"30026169","b":"31146250301","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"NONGSHIM NEOGURI CUP 62GR","s":"30353437","b":"8801043029315","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"NONGSHIM SAEWOOTANGMYUN CUP 67GR","s":"30353438","b":"8801043029384","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"NONGSHIM UDON CUP 62GR","s":"30353439","b":"8801043029353","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"PALDO SEAFOOD FLAVOUR CUP 65GR","s":"30244035","b":"648436100606","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE AYAM BAWANG LAPEER TIME 75G CUP","s":"30326410","b":"89686060003","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE AYAM LAPEER TIME 75G CUP","s":"30000956","b":"89686060027","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE BASO  LAPEER TIME 75G CUP","s":"30000957","b":"89686060126","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE BASO GRANAT 77 G CUP","s":"30368568","b":"89686060355","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE KARI AYAM  LAPEER TIME 75G CUP","s":"30029493","b":"89686060461","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE KARI LAVA 79 G CUP","s":"30368569","b":"89686060379","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE KOREAN SPICY RAMYEON 71GR","s":"30363273","b":"89686060287","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE RASA PANGSIT JONTOR 75GR CUP","s":"30354215","b":"89686067019","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE SNEK AYAM BAWANG 40GR CUP","s":"30029498","b":"89686061024","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE SNEK BASO SAPI 38GR CUP","s":"30029499","b":"89686061123","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE SNEK SOTO MIE 39GR CUP","s":"30029500","b":"89686061079","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE SOTO AYAM LAPEER TIME 77G CUP","s":"30029494","b":"89686060362","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"POP MIE TORI MISO RAMEN 77 GR CUP","s":"30358398","b":"89686060232","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"SEDAAP MIE CUP KARI MERCON 79GR","s":"30363046","b":"8998866204156","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"SEDAAP MIE INSTANT BASO SPESIAL CUP 77GR","s":"30301697","b":"8998866200851","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"SEDAAP MIE INSTANT SOTO CUP 81GR","s":"30301696","b":"8998866200837","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"SEDAAP SINGAPORE SPICY LAKSA 86GR CUP","s":"30368552","b":"8998866204460","l":"Lorong 10","r":"1","k":"CUP NOODLES","sk":"SOUP CUP NOODLES"},{"n":"AAA MIE TELOR 210GR PAK","s":"30000624","b":"8995129300020","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"ATOM BULAN MIE TELUR 200GR PAK","s":"30001571","b":"8994357010015","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"AYAM 2 TELOR LUXURIES 200GR","s":"30326747","b":"8993118937882","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"AYAM 2 TELOR MIE LEBAR 200GR PAK","s":"30003398","b":"8993047311111","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"AYAM 2 TELOR MIE TELOR 200GR PAK","s":"30001322","b":"8993047301112","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"BOLA MAS MIE KERING 600GR","s":"30336462","b":"8997009310075","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"BOLA MAS MIE KERITING 200GR","s":"30336461","b":"8997009310082","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"CAP BOLA DUNIA MIE KERING 330GT","s":"30356071","b":"8993313110011","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"CAP NAGA MERAK IFUMIE MIE TELUR 450GR","s":"30366119","b":"36233263","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"GOLDEN BOY TONG ZI NOODLE 350GR","s":"30004815","b":"8887255500057","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"ITSUKI UDON PREMIER CLSC ROUND DRY 250GR","s":"30219305","b":"4901726002063","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"ITSUKI UDON SOFT 210GR","s":"30314781","b":"4901726005125","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"KIM HWA IFUMIE GORENG BESAR","s":"30368363","b":"2100000435463","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"KIM HWA MIE KERING HOKKIAN PAK","s":"30368364","b":"2100000435470","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"KIM HWA MIE KERING MEEPOK PAK","s":"30368365","b":"2100000435487","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"KIM HWA TAMIE GORENG PAK","s":"30368366","b":"2100000435494","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"KUDA MENJANGAN MIE TELOR KECIL 200GR PAK","s":"30002092","b":"8994291101022","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"KUDA MENJANGAN MIE TELOR LEBAR 200GR PAK","s":"30004019","b":"8994291101046","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"LUCKY SWALLOW LONG LIFE NOODLE 280GR","s":"30369061","b":"6915438061919","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"MAKASSAR NOODLE TAMIE PAK","s":"30356308","b":"2100000366484","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"MIE CAP BURUNG DARA PIPIH  140GR","s":"30316208","b":"8991688890484","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"MIE KERING PESTA 900GR","s":"30356091","b":"8995139630117","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"NISSIN SOBA NO.1 200GR (F999)","s":"30026198","b":"4902110090017","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"NOBLE PHOENIX DRIED NOODLE SLICED 454GR","s":"30369062","b":"6915438111300","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"SAFOCO EGG NOODLES 500GR","s":"30362279","b":"8934678020225","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"SAU TAO TAIWAN STYLE SLICED NOODLE 400GR","s":"30355171","b":"87303866526","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"SEMPIO BUCKWHEAT NOODLES SOBA 300gr","s":"30370739","b":"8801005560528","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"SU BRAND EGG NOODLE 450GR","s":"30245021","b":"6934497700492","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"VIT AIR DRIED BROAD NOODLES 400GR","s":"30368742","b":"9556354000186","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"VIT INSTANT PAN MEE 650GR","s":"30368740","b":"9556354002418","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"VIT MINI PACK INSTANT NOODLES 350GR","s":"30368741","b":"9556354000605","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"XIAN TOU BRAND EGG NOODLE 500GR","s":"30367541","b":"6924138003679","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"XIAN TOU BRAND LONGEVITY NOODLES 480GR","s":"30367531","b":"6924138002047","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"XIAN TOU BRAND MUSHROOM EGG NOODLE 600GR","s":"30367533","b":"6924138002122","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"XIAN TOU BRAND PLAIN NOODLES 300GR","s":"30367532","b":"6924138001163","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"YI JIAN MIE TELUR 200G","s":"30323642","b":"8994291500009","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"YI JIAN MIE TELUR HALUS 190G","s":"30364443","b":"8997232000095","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"EGG NOODLES"},{"n":"BAHAGIA MISOA  250GR BOX","s":"30000626","b":"8996788101102","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"MEE SUAH DRY NOODLES"},{"n":"DAY 2 DAY MISOA 200GR","s":"30336620","b":"8993477701896","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"MEE SUAH DRY NOODLES"},{"n":"MIESOA GORENG IKAN PAUS 110GR","s":"30341733","b":"8997010170026","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"MEE SUAH DRY NOODLES"},{"n":"MIESOA IKAN PAUS SUPER 400 GR","s":"30341734","b":"8997010170040","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"MEE SUAH DRY NOODLES"},{"n":"MIESOA SEALION 400 GR","s":"30341735","b":"2100000236824","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"MEE SUAH DRY NOODLES"},{"n":"SEMPIO WHEAT NOODLES SOFT&THIN 500GR","s":"30324553","b":"8801005511575","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"MEE SUAH DRY NOODLES"},{"n":"WALET MISOA 350GR BOX","s":"30000617","b":"8996788101096","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"MEE SUAH DRY NOODLES"},{"n":"YOY NATURA MEE SUA KERING 650GR","s":"30355252","b":"9555879200361","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"MEE SUAH DRY NOODLES"},{"n":"LADANG LIMA BEET NOODLE 76GR","s":"30336440","b":"8997204770209","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"NOBLE PHOENIX POTATO GLASS NOODLES 283G","s":"30363863","b":"6915438000017","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"NOBLE PHOENIX POTATO GLASS NOODLES 340G","s":"30363862","b":"6915438000000","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"NOBLE PHOENIX POTATO GLASS NOODLES 400G","s":"30363861","b":"6915438000048","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"SAGOLICIOUS MORINGA 300G","s":"30364568","b":"8994449700282","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"SAGOLICIOUS ORIGINAL 300G","s":"30364563","b":"8994449700299","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"SAGOLICIOUS SPIRULINA 300G","s":"30364566","b":"8994449700312","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"SARI TANNY MIE SAYUR BAYAM 100GR","s":"30342373","b":"8995028108383","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"SARI TANNY MIE SAYUR BIT 100GR","s":"30342374","b":"8995028108307","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"SARI TANNY MIE SAYUR CABE 100GR","s":"30342375","b":"8995028108093","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"SARI TANNY MIE SAYUR SAWI 100GR","s":"30342376","b":"8995028108277","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"SARI TANNY MIE SAYUR WORTEL 100GR","s":"30342377","b":"8995028108260","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"YOY NATURA DRY RAMEN 595GR","s":"30355255","b":"9555879200576","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"YOY NATURA KNIFE SHAVE NOODLE 500GR","s":"30355253","b":"9555879200729","l":"Lorong 10","r":"1","k":"DRIED NOODLES","sk":"VEGETABLE DRIED NOODLES"},{"n":"BEKSUL KOREAN STYLE NOODLES 500 GR","s":"30353363","b":"2100000339044","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"DONGWON CHEESE TOPOKKI 240GR","s":"30353434","b":"8801047416678","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"GOLDEN UDON NOODLE 200GR","s":"30367430","b":"6901325393447","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"GOODPOKKI RAPOKKI HOT 360GR","s":"30355476","b":"8809803870115","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"GOODPOKKI RICE CAKE HOT SAUCE 145GR CUP","s":"30342390","b":"8802802600653","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"GOODPOKKI RICE CAKE JJAJANG  SAUCE 143GR","s":"30342338","b":"8802802600660","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"GOODPOKKI RICE CAKE JJAJANG  SAUCE 343GR","s":"30342391","b":"8802802600646","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"GOODPOKKI RICE CAKE ORIGINAL 120GR CUP","s":"30342339","b":"8802802600608","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"HARIMA SPINACH SOMEN 120GR","s":"30322431","b":"4988085192123","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI FRIED NOODLE SOFT 3 510GR","s":"30007574","b":"4901726004968","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN KUMAMOTO MOKKOS 123GR","s":"30306751","b":"4901726003176","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN KYUSHU  HKT KRS TKN DRY 170","s":"30312780","b":"4901726012376","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN KYUSHU HKT OSSYOI DRY 123GR","s":"30312784","b":"4901726011805","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN KYUSHU KRM HOTOMEKI DRY 123","s":"30312785","b":"4901726011812","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN KYUSHU KUMAMOTO MYU DRY 172","s":"30312709","b":"4901726012284","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN KYUSHU KUMAMOTO SPC DRY 114","s":"30312781","b":"4901726011249","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN KYUSHU KURUME NT DRY 172GR","s":"30312786","b":"4901726012383","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN RAMEN MISO DRY 130GR","s":"30346838","b":"4901726015148","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN RAMEN SHOYU DRY 123GR","s":"30346837","b":"4901726015131","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RAMEN RAMEN SUPER SPICY DRY 136GR","s":"30346836","b":"4901726014165","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI RMN HINOKUNI PORK BOTH DRY 2 250G","s":"30306752","b":"4901726003763","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ITSUKI UDON COLORED DRY 320GR PAK","s":"30306761","b":"4901726012581","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"JOSHU AKAGI KISHIMEN 270GR","s":"30326616","b":"4971128105693","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"JOSHU AKAGI SHOBA 270GR","s":"30326618","b":"4971128105808","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"JOSHU AKAGI SOMEN 270GR","s":"30326640","b":"4971128105716","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"JOSHU AKAGI UDON 270GR","s":"30326617","b":"4971128105686","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"KURATA SETOUCHI MISO RAMEN 250GR","s":"30355163","b":"4906436004833","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"KURATA SETOUCHI TONKOTSU RAMEN 240GR","s":"30355162","b":"4906436004857","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MAMASUKA SOUPY TOPOKKI ROSE CARBONR 105G","s":"30367546","b":"8995102704623","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MAMASUKA SOUPY TOPOKKI SPICY CHEESE 105G","s":"30367547","b":"8995102704616","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MAMASUKA TOPOKKI CREAMY 134G","s":"30344917","b":"8995102707518","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MAMASUKA TOPOKKI HOT SPICY 134G","s":"30344918","b":"8995102707501","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MAMASUKA TOPOKKI ORIGINAL 134G","s":"30344916","b":"8995102707495","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MARUTAI HAKATA TONKOTSU RAMEN 185GR","s":"30310090","b":"4902702001216","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MARUTAI KAGOSHIMA TONIKATSU RAMEN 185GR","s":"30310093","b":"4902702001346","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MARUTAI KUMAMOTO TONKOTSU RAMEN 185GR","s":"30310089","b":"4902702001223","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MARUTAI NAGASAKI SHOYU RAMEN 178GR","s":"30310091","b":"4902702001230","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MENRAKU RAMEN SEAFOOD TONKATSU 195GR","s":"30354637","b":"4902663014614","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MENRAKU RAMEN SOY SAUCE 76.7GR","s":"30354635","b":"4902663009146","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MENRAKU RAMEN SOYU TONKATSU 191GR","s":"30354639","b":"4902663013655","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MENRAKU RAMEN SPICY MISO TONKATSU 188.4G","s":"30354638","b":"4902663015796","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MIYATAKE SANUKI UDON 25 HOKU TSUYU 376GR","s":"30326619","b":"4953206022009","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MIYATAKE SANUKI YUDE UDON 220GR","s":"30343515","b":"4953206020241","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MIYATAKE SANUKI YUDEUDON 3 SHOKU 540GR","s":"30019574","b":"4953206022016","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MUJIGAE SPICY TOPOKKI 195GR","s":"30354555","b":"8992982600120","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"MUJIGAE TOPOKKI 180GR","s":"30350759","b":"8992982600069","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"NISSIN ITO KYUEMON UJI CHA SOBA 200G","s":"30358581","b":"4902110379501","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ORIENT SOBA 200GR PAK","s":"30020260","b":"9555040809942","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"OTTOGI NOODLE TTEOKBOKKI 436GR PAK","s":"30347315","b":"8801045894034","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SANPO HAKATA TONKOTSU RAMEN 169GR","s":"30354611","b":"4901773082032","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SANPO HAKATA TONKOTSU RAMEN 170GR","s":"30354615","b":"4901773101863","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SANPO HOKAIDO MISO RAMEN 167GR","s":"30354612","b":"4901773082056","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SANPO KUMAMOTO TONKOTSU RAMEN 168GR","s":"30354613","b":"4901773101870","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SANPO KURUME TONKOTSU RAMEN 172GR","s":"30354614","b":"4901773101856","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SANPO NAKASU YATAI SPICY TNKTS RAMEN 170","s":"30354616","b":"4901773101740","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SAU TAO TAM TAM CHICKEN&ABALONE 160GR PA","s":"30005578","b":"87303859689","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SEMPIO FRESH UDON NOODLES 200G","s":"30329763","b":"8801005998901","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SHIRATAKI LOCAL DRY 200GR","s":"30326641","b":"8997235700107","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SUN S.FUK AMOY BEAN STRIP 213 250GR PAK","s":"30000681","b":"87303857173","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SUN S.FUK AMOY FLOUR VERM 101 300GR PAK","s":"30000682","b":"87303857111","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SUN S.FUK BAIFA PLAIN NOOD 324 375GR PAK","s":"30000683","b":"87303857616","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SUN S.FUK FRESH EGG NOODLE 307 300GR PAK","s":"30000687","b":"87303857203","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SUN S.FUK H/MADE AMOY VERM 204 300GR PAK","s":"30000688","b":"87303857166","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"SUN S.FUK SHANGHAI NOODLE 301 340GR PAK","s":"30000690","b":"87303857142","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"THAI MUNG BEAN VERMICELLI 35GR","s":"30334604","b":"8997029981378","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"TOK-POKI K-BUNSIK 140GR","s":"30340807","b":"8809660340004","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"VIT'S UDON 3X200GR","s":"30342302","b":"9556354000711","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"WONDERPOKKI JJAJANG TOPOKKI 120G CUP","s":"30369787","b":"8809355880969","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"WONDERPOKKI ROSE CHEESE TOPOKKI 120G CUP","s":"30369788","b":"8809355880976","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"WONDERPOKKI SPICY TOPOKKI 120G CUP","s":"30369786","b":"8809355880822","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"ETHNICS INSTANT NOODLES"},{"n":"ARIRANG LUNCH BOX KWETIAW SLCD BEEF 160G","s":"30360755","b":"8888327832052","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"GORENG INST. BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"BIHUNKU GORENG SPECIAL PEDAS 60GR PAK","s":"30207757","b":"8993118731022","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"GORENG INST. BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"BIHUNKU RASA BAKSO  SAPI 50G","s":"30360836","b":"8993118000012","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"GORENG INST. BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"BURUNG LAYANG TERBANG KWETIAW GORENG 85G","s":"30311289","b":"8996788711462","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"GORENG INST. BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"SUPER BIHUN GORENG EXTRA MB 65GR PAK","s":"30000884","b":"8994357010039","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"GORENG INST. BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"ARIRANG BULGOGI RICE VERMICELLI 70GR","s":"30345648","b":"8888327831468","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT GORENG INST. BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"ARIRANG EXTRA HOT FRIED NOODLE 130GR","s":"30321426","b":"8888327831918","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"ARIRANG SPICY BIBIM RAMYUN FRD NDL 135GR","s":"30345651","b":"8888327831116","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"ARIRANG TASTY CHICKEN FRIED NOODLE 130GR","s":"30321427","b":"8888327831925","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"BIG CHILI CHICKEN FLAVOR STIR FRY  98G","s":"30363550","b":"6938957109122","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"HIGASHIMARU YAKISOBA 410G 5P(ANIMAL FREE","s":"30364608","b":"4976740903528","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"MARUCHAN SEIMEN YAKISOBA 110G","s":"30370219","b":"4901990514293","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"MUJIGAE JAJANGMYEON 265GR","s":"30350758","b":"8992982600090","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"MYKUALI MI GORENG MAMAK 95GR","s":"30367521","b":"9555655006828","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"NONG SHIM CHAPAGETTI 140GR NS 20","s":"30026166","b":"311461557736","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"NONG SHIM SPICY CHAPAGETTI 137GR","s":"30344890","b":"8801043044059","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"NONGSHIM STIR FRY SPIC&CRMY TOOMBA 137G","s":"30366158","b":"8801043018470","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"NONGSHIM STIR FRY WITH CHEESE 136GR","s":"30366157","b":"8801043068741","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"PALDO JAJANG MEN  NOODLE PACK 200 GR","s":"30247915","b":"648436100590","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"PALDO NOODLE CHEESE RAMYUN 111GR","s":"30369613","b":"648436310920","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"PALDO NOODLE VOLCANO CARBONARA 130GR","s":"30369612","b":"648436310890","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG BULDAK CHEESE QUATTRO 145G","s":"30364606","b":"8801073116580","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG BULDAK RAMEN CURRY 140GR","s":"30366884","b":"8801073116658","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG BULDAK RAMEN ROSE 140G","s":"30365637","b":"8801073116603","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG GREEN H/ CHCKN RAMEN CRBNR 130GR","s":"30332675","b":"8801073114173","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG GREEN H/ CHIC RAMEN CRBNR 130X5s","s":"30344303","b":"8801073142558","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG GREEN H/CHCKN RAMEN CHEESE 140GR","s":"30322051","b":"8801073113343","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG GREEN H/CHIC RAMEN CHEESE 140X5s","s":"30344301","b":"8801073141810","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG HOT CHICK RMN CRM CARBONARA 140G","s":"30354542","b":"8801073115798","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG HOT CHICKEN RAMEN JJAJANG 140G","s":"30343090","b":"8801073114739","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG HOT CHICKEN RAMEN JJAJANG 5X140G","s":"30343698","b":"8801073143128","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"SAMYANG MALA HOT CHICKEN RAMEN 135GR PAK","s":"30347720","b":"8801073115095","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT MEE GORENG"},{"n":"AKUAN BIHUN INSTAN RASA PEDAS&ASAM 105G","s":"30358567","b":"6926410320047","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"ARIRANG CURRY RICE VERMICELLI 70GR","s":"30345649","b":"8888327831437","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"HAIDILAO SPICY & SOUR VERMICELLI 127G","s":"30366221","b":"6975742472375","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"MAMA KUA CHAP 50GR PAK","s":"30227592","b":"8851876006014","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"MYKUALI PENANG HOKKIEN FISH BROTH 105GR","s":"30346353","b":"9555655006187","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"PAPA KUA CHAP TOM KHA KAI 50GR PAK","s":"30004145","b":"8851876006007","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"PAPA KUA CHAP TOM YUM SPICY 50GR","s":"30307614","b":"8851876006045","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"PAPA KUO CHAP 1.7OZ PAK","s":"30001117","b":"8850987207051","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"PAPA ORIENTAL CHAND NOODLE 55GR PAK","s":"30001118","b":"8850987207020","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"PAPA RICE NOODLE CHICKEN 55GR PAK","s":"30004146","b":"8851876001163","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"PAPA RICE VERMICELLI 55GR","s":"30001119","b":"8850987207013","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"PAPA RICE VERMICELLI THAI TOM 55GR PAK","s":"30004144","b":"8851876000029","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP BEEHOON/KUAY TEOW/KOAY CHAP"},{"n":"A1 ABALONE NOODLE 150GR","s":"30353276","b":"9556593115016","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"AKUAN MIE KUAH INSTAN RASA PEDAS 100G","s":"30358569","b":"6926410330879","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ARIRANG BLACK GARLIC NOODLE SOUP 105GR","s":"30356885","b":"8888327831017","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ARIRANG BONNE MARROW RICE NOODLES 70GR","s":"30345650","b":"8888327831420","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ARIRANG NOODLE SOUP BONE MARROW 110GR","s":"30321428","b":"8888327831932","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ARIRANG SPICY KIMCHI NOODLE  SOUP 120G","s":"30332354","b":"8888327831086","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ASSET FRONTIER HONOLU PAITAN RAMEN 95GR","s":"30361442","b":"4580762990024","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ASSET FRONTIER HONOLU UMAKARA RAMEN 94.6","s":"30361443","b":"4580762990017","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"BEKSUL BUCKWHEAT NOODLE 400GR","s":"30360555","b":"8801007205564","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"BEKSUL KOREAN STYLE NOODLES 500GR","s":"30360545","b":"8801007217420","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"DAYUZHU HONGYOU MALA SPICY  NOODLE 130GR","s":"30368587","b":"6920189006751","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"DAYUZHU HONGYOU SESAME PASTE NOODLE 130G","s":"30368588","b":"6920189006744","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"DAYUZHU HONGYOU SOUR SPICY NOODLE 130GR","s":"30368589","b":"6920189006768","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"HIGASHIMARU TONKATSU KAGOSHIMA RMN 78.5G","s":"30343949","b":"4976740902811","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ICHIRAN RAMEN DELICS SPICY CRLY NDL 131G","s":"30368557","b":"4562214822664","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ICHIRAN RAMEN INSTANT PEDAS 5X129GR BOX","s":"30354108","b":"4562214822893","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ICHIRAN RAMEN MI INST RASA PEDAS 2X129GR","s":"30360033","b":"4562214822909","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ICHIRAN RAMEN NO PORK 5X126GR BOX","s":"30357636","b":"4562214821025","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"JIN RAMEN CHEESY CHEDDAR 120GR","s":"30368133","b":"8936049053955","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"JIN RAMEN CHEESY SPICY 120GR","s":"30368134","b":"8936049053962","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"JIN RAMEN CHEESY STIR FRY 120GR","s":"30368135","b":"8936049053948","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"JIN RAMEN MILD 120GR","s":"30368131","b":"8936049053849","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"JIN RAMEN MILD MULTIPACK 5X120GR","s":"30368136","b":"8936049053863","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"JIN RAMEN SPICY 120GR","s":"30368132","b":"8936049053856","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"JIN RAMEN SPICY MULTIPACK 5X120GR","s":"30368137","b":"8936049053870","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"KANG SHI FU H&S BEEF SOUP NOODLES 104GR","s":"30370741","b":"6920152460269","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"KANG SHI FU MUSHROOM CHICK INST NDL 101G","s":"30366688","b":"6920152415993","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"KOKA NOODLES TOM YUM FLAVOUR 85GR","s":"30002485","b":"8888056813148","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAGGI INSTANT NOODLES RASA AYAM 5'S","s":"30368911","b":"9556001177278","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAGGI INSTANT NOODLES RASA KARI 5s","s":"30368913","b":"9556001126528","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAGGI INSTANT NOODLES RASA TOM YUM 5s","s":"30368914","b":"9556001126542","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAGGI INSTANT NOODLES RS ASAM LAKSA 5s","s":"30368912","b":"9556001126450","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAMA CREAMY TOM YUM 90GR","s":"30212483","b":"8850987128547","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAMA GREEN CURRY FLVR  90GR","s":"30309300","b":"8850987145049","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAMA SHRIMP TOM YUM 90GR","s":"30212482","b":"8850987131776","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAMA SHRIMP TOM YUM FLAVOUR CUP 70GR","s":"30251673","b":"8850987123528","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MAMATA ABALONE FLAV NOODLE 220GR","s":"30358376","b":"6924138004317","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MARUCHAN CURRY UDON 101G","s":"30370230","b":"4901990010047","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MARUCHAN SEIMEN SOY SAUCE FALVOUR 105G","s":"30370218","b":"4901990513036","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MY KUALI PENANG SPICY PRAWN NOODLE 105GR","s":"30341373","b":"9555655005258","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MY KUALI PENANG WHT CURRY NOODLE 110GR","s":"30341371","b":"9555655005197","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"MYKUALI RED TOM YUM NOODLE 105GR","s":"30341370","b":"9555655005227","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONG SHIM ANGSUNG TANGMYUN 125GR","s":"30026163","b":"8801043157735","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONG SHIM CLAY POT RAMYUN 120GR PAK","s":"30008037","b":"6920238011156","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONG SHIM SPICY MUSHROOM CH 120GR PAK","s":"30006591","b":"6920238090618","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONG SHIM UDON NEOGORI CH 120GR PAK","s":"30006589","b":"6920238011132","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONGSHIM BOWL NOODLE SOUP HOT&SPICY 86GR","s":"30026168","b":"31146250103","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONGSHIM CHAPAGURI 140G","s":"30365772","b":"8801043059640","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONGSHIM SHIN RAMYUN BLACK 130G","s":"30365771","b":"8801043060226","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONGSHIM SHIN RAMYUN MUSHROOM MP 5X120G","s":"30340078","b":"6920238090625","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONGSHIM SHIN RAMYUN SPICY CHICK 120GR","s":"30366156","b":"8801043068826","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"NONGSHIM SOON VEGGIE RAMYUN 112GR","s":"30324102","b":"8801043022705","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"OTTOGI JIN JJAMBBONG RAMEN 130GR PAK","s":"30347307","b":"8801045522678","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"OTTOGI SESAME RAMEN 115GR PAK","s":"30347305","b":"8801045525235","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"OTTOGI YEUL RAMEN 120GR PAK","s":"30347302","b":"645175521013","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"PALDO BIBIM MEN 130GR","s":"30244654","b":"648436310470","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"PALDO RABBOKI NOODLE 135GR","s":"30364420","b":"648436101054","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"PALDO SEAFOOD NOODLE SOUP 120GR","s":"30239709","b":"648436100583","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"PORORO RICE CAKE CREAM 115 GR","s":"30360443","b":"8809380343538","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"PORORO RICE CAKE HOT&SPICY 120 GR","s":"30360442","b":"8809380343392","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"PORORO RICE CAKE JJAJANG 110GR","s":"30360441","b":"8809380343415","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG GREEN CHICK RMN EXTRA HOT 140X5s","s":"30344302","b":"8801073142404","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG GREEN CHICKEN RMN EXTRA HOT 140G","s":"30328233","b":"8801073113985","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG GREEN HOT CHICK RAMEN 140GRX5s","s":"30344300","b":"8801073140578","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG GREEN HOT CHICKEN RAMEN 140GR","s":"30307590","b":"8801073110502","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG HOT CHICKEN RAMEN STEW 145G","s":"30343092","b":"8801073114746","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG HOT CHICKEN RAMEN STEW 5X145GR","s":"30343699","b":"8801073143135","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG KIMCHI RAMEN 120GR","s":"30367085","b":"8801073116627","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG RAMEN ORIGINAL 120GR","s":"30366883","b":"8801073116634","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG RAMEN SPICY FLAVOR 120G","s":"30343094","b":"8801073114760","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"SAMYANG RAMEN SPICY FLAVOR 120G X 5'S","s":"30344299","b":"8801073143159","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"THE HAN KITCHEN BUDAE RAMYUN 119G","s":"30366279","b":"9333328000577","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"THE HAN KITCHEN GOMTANG RAMYUN 117G","s":"30366290","b":"9333328000584","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"THE HAN KITCHEN POCHA RAMYUN 117,9G","s":"30366291","b":"9333328000560","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"YUMMY SOUP SERIES CHICKEN FLAVOR 96G","s":"30363546","b":"6938957109108","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"YUMMY SOUP SERIES CLASSIC BEEF FLAVOR 96","s":"30363548","b":"6938957109115","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"YUMMY SOUP SERIES MUTTON FLAVOR 103G","s":"30363547","b":"6938957109146","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"YUMMY SOUP SERIES PORK BONE SOUP 113G B2","s":"30363463","b":"6935270641858","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"YUMMY SOUP SERIES SPICY BEEF FLAVOR 96G","s":"30363549","b":"6938957109139","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ZUBAAN SHOYU TONKOTSU FLAVOR 130G","s":"30370231","b":"4901990514323","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"IMPORT SOUP INSTANT MEE"},{"n":"ABC MIE SELERA PDS NMPL RASA SAPI PDS 80","s":"30333408","b":"8992388132324","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"AYUMIE MIE GORENG INST RS PEDAS KOREA 90","s":"30359909","b":"8997009311393","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"AYUMIE MIE GORENG INSTANT RASA AYAM 90G","s":"30359910","b":"8997009310136","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"BEST WOK EXPLODEZ KOREAN CHEESE 73G","s":"30363869","b":"8991688891474","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"BEST WOK MI GORENG BLCK PPR S/FOOD 80GR","s":"30346171","b":"8991688891030","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"BEST WOK MI GORENG HOT & SPICY 80GR","s":"30346170","b":"8991688890644","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"BEST WOK MI GORENG ORIGINAL 85GR","s":"30346169","b":"8991688890620","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"BEST WOK THAI CHILLI LIME 75G","s":"30363867","b":"8991688891702","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"BONCABE MI RAMEN PEDAS LEVEL 30 90GR PAK","s":"30351369","b":"8995899211540","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"BONCABE MIE GORENG CHILI OIL 60 G","s":"30341204","b":"8995899210215","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"CITA RASA ATJEH MIE ATJEH GORENG 95GR","s":"30367291","b":"8994448670128","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"GAGA INDONESIA MIE GORENG ORIGINAL 88G","s":"30362352","b":"8888327831765","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"GAGA MIE 100 EXT PDS GORENG CHIPOTLE 85G","s":"30345647","b":"8888327831215","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"GAGA MIE 100 EXT PDS GORENG HABANERO 85G","s":"30356630","b":"8888327831338","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"GAGA MIE 100 EXT PDS GORENG LADA HTM 85G","s":"30208869","b":"8888327831178","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"GAGA MIE 100 EXTRA PDS GRNG JALAPENO 85G","s":"30208865","b":"8888327831253","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"GAGA MIE GORENG KEJU DANGKE PREMIUM 79G","s":"30370296","b":"8888327831611","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"GAGA MIE GORENG MINANG BALADO PREMIUM 87","s":"30370297","b":"8888327831628","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"GAGA MIE GRNG GEPENG AYAM LADA HTM 75GR","s":"30228635","b":"8888327831871","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE GORENG 85GR PAK","s":"30002890","b":"89686010947","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE GORENG ACEH 90GR","s":"30327706","b":"89686043204","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE GORENG RASA AYAM GEPREK 85G","s":"30331376","b":"89686043433","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE GORENG SPC 5'S","s":"30368904","b":"189686010821","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE GORENG SPC JUMBO 129GR PAK","s":"30029439","b":"89686041705","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE JMB GOR AYAM PANGGANG 128GR PAK","s":"30000958","b":"89686041767","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE KERITING AYAM PANGGANG NEW 90GR","s":"30241143","b":"89686040166","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE KOREAN FIERY CHIKIN 83GR","s":"30363270","b":"89686040197","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE KOREAN K-ROSE 85GR","s":"30363271","b":"89686040227","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE KRTNG GORENG SPC 91GR PAK","s":"30000961","b":"89686040647","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE MI GORENG RENDANG JUMBO 120GR","s":"30357770","b":"89686043631","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE MI NYEMEK BANGLADES RS KARI 80GR","s":"30366448","b":"89686043815","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE MI NYEMEK JOGJA RS RENDANG 84G","s":"30368969","b":"89686043839","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE MIE CAKALANG GORENG 82GR","s":"30029431","b":"89686043716","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE MIE GORENG RENDANG 91GR","s":"30228527","b":"89686910704","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"INDOMIE MIE GRNG RASA SMBL RICA-RICA 85G","s":"30320181","b":"89686043273","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"KUPON MIE SEPUASNYA","s":"30368563","b":"2100000436484","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"LEMONILO MI INSTAN RASA PEDAS KOREA 68GR","s":"30346173","b":"8997878700366","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"LEMONILO MIE SEHAT RASA MIE GORENG 76GR","s":"30325694","b":"8997222130016","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MAMA PAD THAI INSTANT NOODLE 150GR PAK","s":"30222526","b":"8851876201297","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MAMASUKA MIE HOT LAVA AYAM PEDAS 89G","s":"30359502","b":"8995102705682","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MAMASUKA MIE HOT LAVA KEJU PEDAS 89G","s":"30359501","b":"8995102705675","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MEGAH MIE GORENG 85GR","s":"30356068","b":"8993313107011","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE ONGKLOK BLACKPEPPER 80GR","s":"30343912","b":"8997230790059","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE ONGKLOK GOLDEN CHEEZY 80GR","s":"30343911","b":"8997230790042","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE ONGKLOK ORIGINAL 80GR","s":"30343914","b":"8997230790011","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE ONGKLOK SUPER PEDAS 80GR","s":"30343913","b":"8997230790035","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE SEDAAP TASTY BAKMI AYAM 129GR","s":"30325698","b":"8998866202312","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE SEDAAP TASTY BEEF YAKINIKU 115GR","s":"30346831","b":"8998866203043","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE SEJATI GORENG AYM PANGGANG KCP 90GR","s":"30356079","b":"8995139620217","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE SEJATI GORENG EXTRA PEDAS 75GR","s":"30356080","b":"8995139620316","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE SEJATI GORENG PEDAS 120GR","s":"30356090","b":"8995139620552","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE SEJATI GORENG RS AYAM 65GR","s":"30356083","b":"8995139610218","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIE SEJATI TOPPA LADA 90GR","s":"30356089","b":"8995139630551","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MIKAMI GORENG 65GR","s":"30356223","b":"8993313751122","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MOMOGI INST NOODLE SPICY RSTD CORN 115GR","s":"30369789","b":"8994075670041","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"MOMOGI INSTANT NOODLE ROASTED CORN 115G","s":"30366218","b":"8994075670027","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NISSIN GEKIKARA RAMEN AYAM PEDAS 74G","s":"30340015","b":"8992718853882","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NISSIN GEKIKARA RAMEN CARBONARA 120G","s":"30340016","b":"8992718853875","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NISSIN GEKIKARA RAMEN CARBONARA 81G","s":"30340017","b":"8992718853868","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NISSIN GEKIKARA RAMEN GORENG 120GR","s":"30316000","b":"8992718853530","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NISSIN IRVINS SALTED EGG 117G","s":"30364369","b":"8992718854094","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NISSIN IRVINS SPICY SALTED EGG 117G","s":"30364368","b":"8992718854087","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NISSIN MIKUYA GEKIKARA RMN PREMIUM 120GR","s":"30329398","b":"8992718853752","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NISSIN RAMEN TAKOYAKI ALA JEPANG 104GR","s":"30329397","b":"8992718853776","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NONGSHIM BEEF BULGOGI FRIED NOODLE 105GR","s":"30352247","b":"6920238091677","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NONGSHIM SEAFOOD BULGOGI FRIED NDL 105GR","s":"30352248","b":"6920238093237","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NONGSHIM SHIN RAMYUN STIR FRY 131 GR","s":"30356488","b":"8801043061674","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"NUDOL MIE SAMCAN GORENG 146GR","s":"30350907","b":"2100000313785","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"OHANAMIE MI GORENG 60 GR PAK","s":"30358377","b":"8997236780146","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SARIMI MIE GORENG RASA AYAM KREMES 88GR","s":"30313308","b":"89686017830","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MI GORENG AYAM BAKAR LIMAU 89GR","s":"30349053","b":"8998866203227","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE BAKED GORENG 87GR","s":"30357758","b":"8998866623988","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE GORENG 5'S","s":"30333371","b":"8998866202114","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE GORENG 90GR PAK","s":"30004838","b":"8998866200301","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE GORENG ALA CHEF BAG 93GR","s":"30364306","b":"8998866629881","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE GORENG AYAM KRISPI 88GR","s":"30306555","b":"8998866200936","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE GORENG SALERO PADANG 86G PAK","s":"30342586","b":"8998866202770","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE KOREAN CHEESE BULDAK 86GR","s":"30353568","b":"8998866203579","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE KOREAN SPICY CHICKEN 87G","s":"30333407","b":"8998866202343","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP MIE TASTY CHICKEN TERIYAKI 120 GR","s":"30359504","b":"8998866203975","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SEDAAP RAMENYES GORENG YAKITORI CHKN 88G","s":"30370233","b":"8998866204361","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"STRIVE MEE GORENG 80GR","s":"30356150","b":"8997236750460","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"SUKSES'S MIE GORENG RENDANG 132GR","s":"30356250","b":"8998866203555","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"TROPICANA SLIM SHIRATAKI NOODLES 71GR","s":"30346481","b":"749921020734","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"VITMAKER MIE PORANG GORENG 75G","s":"30368899","b":"745604025331","l":"Lorong 10","r":"1","k":"INSTANT NOODLES","sk":"MEE GORENG"},{"n":"VITMAKER MIE PORANG GORENG PDS KOREA 75G
